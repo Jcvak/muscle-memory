@@ -3,7 +3,7 @@
 <body><canvas id="gl"></canvas><script>/* ================= remote: two pages that hold the same key find each other through public relays.
    The key sits in the address after the # and is never sent anywhere. What does leave the device is encrypted with it: a step number, nothing else ================= */
 const NET=(()=>{const SITE='https://jcvak.github.io/muscle-memory/',U8=s=>new TextEncoder().encode(s),rid=(n=8)=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>(x&31).toString(32)).join(''),
- b64=b=>btoa(String.fromCharCode(...b)),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),hashKey=()=>(location.hash.match(/[#&]k=([\w-]{8,64})/)||[])[1]||'',
+ b64=b=>btoa(String.fromCharCode(...b)),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),/* some apps leave the last _ out of a link: put it back */whole=k=>k?k.padEnd(16,'_'):'',hashKey=()=>whole((location.hash.match(/[#&]k=([\w-]{8,64})/)||[])[1]),
  sha=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',U8(s))),aes=async(key,use)=>crypto.subtle.importKey('raw',await sha(key+'|'+use),'AES-GCM',false,['encrypt','decrypt']);
 /* the key from the address, from the file itself, or from the last visit */
 const findKey=baked=>{const h=hashKey();try{if(h)localStorage.setItem('muscle-key',h);return h||baked||localStorage.getItem('muscle-key')||''}catch(e){return h||baked||''}};
@@ -49,7 +49,7 @@ class Link{constructor(key,got,state){Object.assign(this,{key,got,changed:state,
  get quick(){const t=Date.now();return this.r.some(r=>r!==this.last&&r.up&&t-r.heard<2e4)}
  async send(m,must){if(!this.box)return;m={...m,f:this.me,i:rid(10)};this.ids.add(m.i);const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},this.box,U8(JSON.stringify(m)))),b=new Uint8Array(12+c.length);b.set(iv);b.set(c,12);for(const r of this.r)if(r!==this.last)r.pub(b);if(must===2||must&&!this.quick)this.last.pub(b)}
  async take(b,r){let m;try{m=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},this.box,b.slice(12))))}catch(e){return}if(!m||m.f===this.me)return;r.heard=this.met=Date.now();if(this.ids.has(m.i))return;this.ids.add(m.i);if(this.ids.size>600)this.ids.delete(this.ids.values().next().value);this.got(m,r)}}
-return{SITE,Link,hashKey,findKey,rid,aes,un64}})();
+return{SITE,Link,whole,hashKey,findKey,rid,aes,un64}})();
 /* keep the screen on while somebody is presenting */
 (()=>{let k=null;const f=()=>{if(document.visibilityState==='visible'&&navigator.wakeLock&&!k)navigator.wakeLock.request('screen').then(l=>{k=l;l.addEventListener('release',()=>k=null)}).catch(()=>{})};document.addEventListener('visibilitychange',f);for(const e of['pointerdown','keydown','touchend'])addEventListener(e,f,{passive:true});f()})();
 /* ---------- hand rig (shared by the baker and the deck) ----------
