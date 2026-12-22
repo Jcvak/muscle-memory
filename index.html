@@ -804,13 +804,14 @@ class Bike{constructor(id){this.id=id;this.odo=0;this.t0=0;this.r=0}
   /* helmet */blob(V3.add(W(hd),Q.rot(hq,[-.012*M,.056*M,0])),[.142*M,.098*M,.116*M],hq,1,fc);
   this.w=w;this.XB=XB;this.M=M;return XB}
  /* both hands off the bar, a cube between them. H: s size of one piece in metres, th / re wrist turn and regrip of each hand, fl which index finger pushes, open 0..1 hands apart, up lift of the cube in metres, spin */
- static HC=[.665,1.285,0];
+ static HC=[.640,1.290,0];
  cubeAt(XB,H){const q=Q.mul(XB.q,Q.mul(Q.ax(0,0,1,-.20),Q.mul(Q.basis([0,0,1],[0,1,0],[-1,0,0]),Q.ax(0,1,0,H.spin||0))));return{p:X.pt(XB,V3.add(Bike.HC,[0,H.up||0,0])),q}}
- arm(o,H,s,S,XB,W){const M=o.M,h=s>0?0:1,tw=Q.ax(1,0,0,-H.th[h]*Math.PI/2),q0=Q.mul(Q.ax(0,0,1,-.20),Q.basis([0,0,1],[0,1,0],[-1,0,0])),off=H.re[h]*.30+H.open*.55,dip=-H.open*.35,
-   L=(x,y,z)=>{const r=Q.rot(tw,[0,y,z]);return V3.add(Bike.HC,V3.mul(Q.rot(q0,[s*(x+off),r[1]+dip,r[2]]),H.s))},wr=L(2.35,-.15,1.15),el=bend(S,wr,.292,.292,[-.30,-1,s*.80]),fb=(a,b,r)=>{bone(W(a),W(b),r*M,1)},c=L(1.93,0,.30);
-  bone(W(S),W(el),.055*M,1);bone(W(el),W(wr),.043*M,1);blob(W(c),[.056*M,.050*M,.027*M],Q.mul(XB.q,Q.mul(q0,Q.mul(tw,Q.ax(0,1,0,Math.PI/2)))),1);
-  for(let i=0;i<4;i++){const y=.92-i*.60,k=i?0:H.fl[h],a=L(1.90,y,-.20),b=L(1.88+k*.25,y+k*.25,-1.22-k*.35),t=L(1.12-k*.75,y+k*.10,-1.80-k*.12);fb(a,b,.0165);fb(b,t,.0150)}
-  fb(L(1.95,-.30,.85),L(1.75,.10,1.62),.0185);fb(L(1.75,.10,1.62),L(1.02,.25,1.80),.0170)}
+ arm(o,H,s,S,XB,W){const M=o.M,h=s>0?0:1,tw=Q.ax(1,0,0,-H.th[h]*.85),q0=Q.mul(Q.ax(0,0,1,-.20),Q.basis([0,0,1],[0,1,0],[-1,0,0])),h2=H.s*1.5,off=h2+H.re[h]*.010+H.open*.034,dip=-H.open*.020+Math.min(0,H.up),
+   /* metres in the cube's frame, x measured from its side */
+   L=(x,y,z)=>{const r=Q.rot(tw,[0,y,z]);return V3.add(Bike.HC,Q.rot(q0,[s*(x+off),r[1]+dip,r[2]]))},wr=L(.040,-.018,.112),el=bend(S,wr,.292,.292,[-.30,-1,s*.80]),fb=(a,b,r)=>bone(W(a),W(b),r*M,1);
+  bone(W(S),W(el),.055*M,1);bone(W(el),W(wr),.040*M,1);blob(W(L(.029,-.004,.050)),[.050*M,.041*M,.021*M],Q.mul(XB.q,Q.mul(q0,Q.mul(tw,Q.ax(0,1,0,Math.PI/2)))),1);
+  for(let i=0;i<4;i++){const y=.016-i*.0185,k=i?0:H.fl[h],a=L(.027,y,.014),b=L(.020+k*.010,y*.90+k*.012,-.034-k*.008),t=L(-h2*.26-k*.030,y*.80+k*.006,-h2-.010-k*.006);fb(a,b,.0112);fb(b,t,.0100)}
+  fb(L(.030,-.012,.072),L(.014,.004,h2+.022),.0125);fb(L(.014,.004,h2+.022),L(-h2*.45,.008,h2+.011),.0112)}
  /* the lane: dashes on both sides, cones down the middle. They come and go at the ends. L: how far it reaches behind, ahead, and ahead on the side towards the audience, where the captions are */
  lane(o,L=[5.2,5.2,5.2]){const M=o.M,lane=X.mk(o.p,Q.ax(0,1,0,o.psi),1),f=o.g??1,at=(x,y,z)=>X.pt(lane,V3.mul([x,y,z],M)),k=(x,s)=>f*ss(-L[0],-L[0]+1.0,x)*(1-ss((s>0?L[2]:L[1])-1.0,s>0?L[2]:L[1],x));
   const od=this.odo,i0=Math.ceil(od-L[0]);for(let i=i0;i<od+L[1];i++)for(const s of[1,-1]){const x=i-od,e=k(x,s);if(e>.01)prop('plate2','ld'+this.id+s+(((i%16)+16)%16),X.mk(at(x,0,s*1.05),lane.q),hex('#D9E0E3'),{sc:[.36*M*e,.010*M,.050*M*e],ns:1})}
@@ -907,9 +908,9 @@ step(22,'x',(t,k)=>p23(t,k,0),in23);
 step(22,'x',(t,k)=>{[['做得到','學習已經發生','t'],['有條件','和練習方式有關','b'],['可擴展','加入變化再練習','y']].forEach(([a,b,c],i)=>{const x=96+i*258,e=E.o5(clamp((t-.2-i*.22)/.7));T.rect(x,428,226*e,6,c,1,{r:3});T.put('f3'+i,a,x,486,{s:54,f:'b',d:.35+i*.22});T.put('f4'+i,b,x,546,{s:27,c:'g',d:.5+i*.22})});T.put('f5','技能自動化是重要的學習成果，\n但不是完整學習的唯一指標。',96,664,{s:30,c:'g',lh:46,d:1.4});return p23(t+9,k,1)},in23);
 
 /* 33 who did what. On the right somebody rides without holding on, solves a cube and throws it up once a round */
-const C34={at:[0,3.7,0],yaw:0,pitch:17,dist:62,fov:14.2,sx:.322,sy:-.045,dr:.2},L34={...LBK,fx:34,ext:20},RND=6.6,T34=timed(PL_T,.165),W34=RND-.3-T34[T34.length-1].t-T34[T34.length-1].ms,HS=.0735;
+const C34={at:[0,3.7,0],yaw:0,pitch:17,dist:62,fov:14.2,sx:.322,sy:-.045,dr:.2},L34={...LBK,fx:34,ext:20},RND=6.6,T34=timed(PL_T,.165),W34=RND-.3-T34[T34.length-1].t-T34[T34.length-1].ms,HS=.0315;
 const holding=t=>{const q=t<1.8?0:(t-1.8)%RND,x=now-A.t0,k=A.trk,u=clamp((q-4.45)/.95),up=t<1.8?0:4*u*(1-u),m=A.info&&A.info.m?A.info.m:null,fl=[0,0];let w=[[0,0],[0,0]];if(k&&k.th)w=[k.th(0,x),k.th(1,x)];if(m&&'UFB'.includes(m.m[0])){const v=Math.sin(Math.PI*clamp((x-m.t)/m.ms));fl[m.p.q>0?0:1]=v}
- return{s:HS,th:[w[0][0],w[1][0]],re:[w[0][1],w[1][1]],fl,open:t<1.8?0:ss(4.25,4.5,q)*(1-ss(5.22,5.42,q)),up:.46*up-(t<1.8?0:.035*hump(q-4.12,.36)+.03*hump(q-5.38,.3)),spin:E.sin(u)*TAU}};
+ return{s:HS,th:[w[0][0],w[1][0]],re:[w[0][1],w[1][1]],fl,open:t<1.8?0:ss(4.25,4.5,q)*(1-ss(5.22,5.42,q)),up:.40*up-(t<1.8?0:.035*hump(q-4.12,.36)+.03*hump(q-5.38,.3)),spin:E.sin(u)*TAU}};
 step(23,'a',(t,k)=>{ttl('AI 工具的參與範圍');sec('附錄 AI 協作');[[96,'ChatGPT','一起想',['文獻查找','論點討論','互相批判'],'t'],[776,'Claude','一起做',['3D 模型','動畫','轉場'],'b']].forEach(([x,a,b,L,c],j)=>{T.put('a1'+j,a,x,200,{s:30,f:'n',c,d:.3+j*.2});T.put('a2'+j,b,x,256,{s:52,f:'b',d:.4+j*.2});L.forEach((q,i)=>T.put('a3'+j+i,q,x,352+i*66,{s:34,d:.7+j*.2+i*.16}))});
  /* two of them talking: one asks, the other thinks and answers */
  const u=t<1.4?-1:(t-1.4)%5.2,c1=[404,470],c2=[600,486],say=(a,b)=>hump(u-a,b);
